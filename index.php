@@ -1231,21 +1231,45 @@
                 updateCount();
             });
         }
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number');
+    counters.forEach(counter => {
+      const originalText = counter.textContent.trim();
+      const hasPlus = originalText.includes('+');
+      const hasPercent = originalText.includes('%');
+      const target = parseInt(originalText.replace(/\D/g, '')); // Remove non-digits
 
-        // Trigger counter animation when stats section is visible
-        const statsSection = document.querySelector('.stats');
-        const statsObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    animateCounters();
-                    statsObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.5 });
+      let count = 0;
+      const increment = target / 100; // Speed control
 
-        if (statsSection) {
-            statsObserver.observe(statsSection);
+      const updateCounter = () => {
+        count += increment;
+        if (count < target) {
+          counter.textContent = Math.ceil(count) + (hasPercent ? '%' : hasPlus ? '+' : '');
+          requestAnimationFrame(updateCounter);
+        } else {
+          counter.textContent = target + (hasPercent ? '%' : hasPlus ? '+' : '');
         }
+      };
+
+      updateCounter();
+    });
+  }
+
+  // Trigger counter animation when stats section is visible
+  const statsSection = document.querySelector('.stats');
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounters();
+        statsObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  if (statsSection) {
+    statsObserver.observe(statsSection);
+  }
     </script>
 </body>
 </html>
