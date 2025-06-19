@@ -760,6 +760,11 @@ $admin_email = isset($_SESSION['admin_email']) ? $_SESSION['admin_email'] : '';
                         <span class="nav-icon">📅</span>
                         <span>Events</span>
                     </a>
+
+                    <a href="register.php" class="nav-item">
+                        <span class="nav-icon">👨‍💼</span>
+                        <span>Register an Admin</span>
+                    </a>
                 </nav>
                 
                 <div class="user-section">

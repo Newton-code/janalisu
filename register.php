@@ -84,15 +84,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             max-width: 450px;
             transform: translateY(0);
             transition: transform 0.3s ease;
+            position: relative;
         }
 
         .register-container:hover {
             transform: translateY(-5px);
         }
 
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #495057;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateX(-2px);
+        }
+
+        .back-button::before {
+            content: '←';
+            font-weight: bold;
+        }
+
         .register-header {
             text-align: center;
             margin-bottom: 30px;
+            margin-top: 20px;
         }
 
         .register-header h1 {
@@ -216,14 +248,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 margin: 10px;
             }
             
+            .register-header {
+                margin-top: 30px;
+            }
+            
             .register-header h1 {
                 font-size: 24px;
+            }
+            
+            .back-button {
+                top: 15px;
+                left: 15px;
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
             }
         }
     </style>
 </head>
 <body>
     <div class="register-container">
+        <a href="admin_dashboard.php" class="back-button" title="Back to Dashboard"></a>
+        
         <div class="register-header">
             <h1>Admin Registration</h1>
             <p>Create your admin account</p>
