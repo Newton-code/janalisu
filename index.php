@@ -894,7 +894,7 @@
             <p>Breaking barriers in Wang'chieng Ward, Homa Bay County. We use football and mentorship to keep girls in school and build resilient communities.</p>
             <div class="cta-buttons">
                 <a href="donate.php" class="btn btn-primary">Support Our Mission</a>
-                <a href="about.php" class="btn btn-secondary">Learn More</a>
+               
             </div>
         </div>
     </section>
@@ -1069,7 +1069,7 @@
                 <h3>Contact Us</h3>
                 <p>Wang'chieng Ward</p>
                 <p>Homa Bay County, Kenya</p>
-                <p>Phone: +254 723 695 920</p>
+                <p>Phone: +254 723 695 920 / +254 727 479 052 / +254 712 551 917</p>
                 <p>Email: info@janalisu.org</p>
             </div>
             <div class="footer-section">
@@ -1080,14 +1080,7 @@
                 <a href="events.php">Events</a>
                 <a href="donate.php">Donate</a>
             </div>
-            <div class="footer-section">
-                <h3>Programs</h3>
-                <a href="#">Football Training</a>
-                <a href="#">Education Support</a>
-                <a href="#">Mentorship</a>
-                <a href="#">Leadership Development</a>
-                <a href="#">Life Skills</a>
-            </div>
+           
             <div class="footer-section">
                 <h3>Get Involved</h3>
                 <a href="donate.php">Make a Donation</a>
@@ -1096,7 +1089,8 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2024 Janalisu Empowerment Group. All rights reserved. | Empowering girls, transforming communities.</p>
+            <p>&copy; 2025 Janalisu Empowerment Group. All rights reserved. | Empowering girls, transforming communities.</p>
+            <p>metatechsolutions.com</p>
         </div>
     </footer>
 

@@ -32,11 +32,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
     try {
         switch ($_POST['action']) {
             case 'add':
+                // Validate required fields
+                $required = ['title', 'event_date', 'start_time', 'end_time', 'location', 'organizer', 'status'];
+                foreach ($required as $field) {
+                    if (empty($_POST[$field])) {
+                        throw new Exception("Please fill in all required fields");
+                    }
+                }
+
+                // Validate date/time
+                if (strtotime($_POST['end_time']) <= strtotime($_POST['start_time'])) {
+                    throw new Exception("End time must be after start time");
+                }
+
                 // Add new event
                 $stmt = $pdo->prepare("INSERT INTO events (title, description, event_date, start_time, end_time, location, organizer, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                 $stmt->execute([
                     $_POST['title'],
-                    $_POST['description'],
+                    $_POST['description'] ?? '',
                     $_POST['event_date'],
                     $_POST['start_time'],
                     $_POST['end_time'],
@@ -49,6 +62,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
                 break;
                 
             case 'edit':
+                // Validate required fields
+                $required = ['title', 'event_date', 'start_time', 'end_time', 'location', 'organizer', 'status'];
+                foreach ($required as $field) {
+                    if (empty($_POST[$field])) {
+                        throw new Exception("Please fill in all required fields");
+                    }
+                }
+
+                // Validate date/time
+                if (strtotime($_POST['end_time']) <= strtotime($_POST['start_time'])) {
+                    throw new Exception("End time must be after start time");
+                }
+
                 // Update existing event
                 $stmt = $pdo->prepare("UPDATE events SET 
                     title = ?, 
@@ -63,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
                 
                 $stmt->execute([
                     $_POST['title'],
-                    $_POST['description'],
+                    $_POST['description'] ?? '',
                     $_POST['event_date'],
                     $_POST['start_time'],
                     $_POST['end_time'],
@@ -122,837 +148,382 @@ if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Event Management - JANALISU Admin</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Event Management - Admin Dashboard</title>
+    <!-- Proper Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Favicon -->
+    <link rel="icon" href="data:,">
     <style>
-        :root {
-            --primary-color: #4a6bff;
-            --primary-dark: #3a56cc;
-            --secondary-color: #6c757d;
-            --success-color: #28a745;
-            --danger-color: #dc3545;
-            --warning-color: #ffc107;
-            --info-color: #17a2b8;
-            --light-color: #f8f9fa;
-            --dark-color: #343a40;
-            --white: #ffffff;
-            --gray-light: #e9ecef;
-            --gray: #6c757d;
-            --gray-dark: #495057;
-            --border-radius: 0.375rem;
-            --box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-            --transition: all 0.3s ease;
+        /* Custom animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        /* Header Styles */
-        .header {
-            background: var(--white);
-            padding: 1rem 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: sticky;
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        
+        /* Ensure modal is properly positioned */
+        .modal-container {
+            position: fixed;
             top: 0;
-            z-index: 1000;
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-right: 1rem;
-        }
-
-        .logo-image {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid transparent;
-            background: linear-gradient(var(--white), var(--white)) padding-box,
-                        linear-gradient(135deg, var(--danger-color) 0%, var(--primary-color) 50%, var(--info-color) 100%) border-box;
-            box-shadow: var(--box-shadow);
-            transition: var(--transition);
-        }
-
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, var(--danger-color) 0%, var(--primary-color) 50%, var(--info-color) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .nav-menu {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            margin: 1rem 0;
-        }
-
-        .nav-item {
-            padding: 0.5rem 1rem;
-            text-decoration: none;
-            color: var(--gray);
-            font-weight: 500;
-            border-radius: 2rem;
-            transition: var(--transition);
-            font-size: 0.9rem;
-        }
-
-        .nav-item.active {
-            background: var(--primary-color);
-            color: var(--white);
-        }
-
-        .nav-item:hover {
-            background: var(--gray-light);
-            color: var(--dark-color);
-        }
-
-        .nav-item.active:hover {
-            background: var(--primary-dark);
-        }
-
-        .user-section {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .welcome-text {
-            color: var(--gray);
-            font-size: 0.8rem;
-            text-align: right;
-        }
-
-        .btn {
-            padding: 0.5rem 1rem;
-            border: none;
-            border-radius: 2rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: var(--transition);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: var(--white);
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: var(--secondary-color);
-            color: var(--white);
-        }
-
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-
-        .btn-success {
-            background: var(--success-color);
-            color: var(--white);
-        }
-
-        .btn-success:hover {
-            background: #218838;
-        }
-
-        .btn-danger {
-            background: var(--danger-color);
-            color: var(--white);
-        }
-
-        .btn-danger:hover {
-            background: #c82333;
-        }
-
-        .btn-sm {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.8rem;
-        }
-
-        /* Main Content */
-        .container {
-            padding: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .page-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .page-title {
-            color: var(--dark-color);
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .page-subtitle {
-            color: var(--gray);
-            font-size: 1rem;
-        }
-
-        /* Card Styles */
-        .card {
-            background: var(--white);
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            margin-bottom: 2rem;
-            overflow: hidden;
-        }
-
-        .card-header {
-            background: var(--primary-color);
-            color: var(--white);
-            padding: 1rem 1.5rem;
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-
-        .card-body {
-            padding: 1.5rem;
-        }
-
-        /* Message Styles */
-        .alert {
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-            border-radius: var(--border-radius);
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        /* Form Styles */
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-            color: var(--gray-dark);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--gray-light);
-            border-radius: var(--border-radius);
-            font-size: 1rem;
-            transition: var(--transition);
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
-        }
-
-        .form-select {
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 0.75rem center;
-            background-size: 16px 12px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 1.5rem;
-        }
-
-        /* Grid System */
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: 0 -0.75rem;
-        }
-
-        .col {
-            flex: 1 0 0%;
-            padding: 0 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .col-12 {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-
-        /* Event Card Styles */
-        .event-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .event-card {
-            background: var(--white);
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            overflow: hidden;
-            transition: var(--transition);
-        }
-
-        .event-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .event-header {
-            background: var(--primary-color);
-            color: var(--white);
-            padding: 1rem;
-            position: relative;
-        }
-
-        .event-date {
-            position: absolute;
-            top: -10px;
-            right: 10px;
-            background: var(--warning-color);
-            color: var(--dark-color);
-            font-weight: bold;
-            padding: 0.5rem;
-            border-radius: var(--border-radius);
-            font-size: 0.9rem;
-        }
-
-        .event-title {
-            font-size: 1.25rem;
-            margin-bottom: 0.5rem;
-            padding-right: 80px;
-        }
-
-        .event-body {
-            padding: 1.25rem;
-        }
-
-        .event-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-
-        .event-detail {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-        }
-
-        .event-detail i {
-            color: var(--primary-color);
-            min-width: 20px;
-        }
-
-        .event-description {
-            margin: 1rem 0;
-            color: var(--gray);
-            line-height: 1.6;
-        }
-
-        .event-status {
-            display: inline-block;
-            padding: 0.35em 0.65em;
-            font-size: 0.75em;
-            font-weight: 700;
-            line-height: 1;
-            text-align: center;
-            white-space: nowrap;
-            vertical-align: baseline;
-            border-radius: 0.25rem;
-        }
-
-        .status-upcoming {
-            background-color: var(--info-color);
-            color: var(--white);
-        }
-
-        .status-ongoing {
-            background-color: var(--success-color);
-            color: var(--white);
-        }
-
-        .status-completed {
-            background-color: var(--secondary-color);
-            color: var(--white);
-        }
-
-        .status-cancelled {
-            background-color: var(--danger-color);
-            color: var(--white);
-        }
-
-        /* Utility Classes */
-        .text-center {
-            text-align: center;
-        }
-
-        .text-muted {
-            color: var(--gray) !important;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Toggle Button */
-        .toggle-btn {
-            background: var(--primary-color);
-            color: var(--white);
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 2rem;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            margin-bottom: 1.5rem;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .toggle-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-
-        /* Mobile Menu */
-        .mobile-menu-btn {
+            left: 0;
+            right: 0;
+            bottom: 0;
             display: none;
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            color: var(--gray-dark);
-            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
         }
-
-        /* Responsive Design */
-        @media (max-width: 992px) {
-            .col {
-                flex: 0 0 50%;
-                max-width: 50%;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .header {
-                padding: 1rem;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .nav-menu {
-                display: none;
-                width: 100%;
-                flex-direction: column;
-                margin: 1rem 0 0;
-            }
-
-            .nav-menu.show {
-                display: flex;
-            }
-
-            .nav-item {
-                width: 100%;
-                text-align: center;
-            }
-
-            .user-section {
-                width: 100%;
-                justify-content: center;
-                margin-top: 1rem;
-            }
-
-            .col {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-
-            .btn-group {
-                flex-direction: column;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .container {
-                padding: 1rem;
-            }
-
-            .page-title {
-                font-size: 1.5rem;
-            }
-
-            .card-header {
-                padding: 0.75rem 1rem;
-                font-size: 1rem;
-            }
-
-            .card-body {
-                padding: 1rem;
-            }
-
-            .form-control {
-                padding: 0.5rem;
-            }
-
-            .toggle-btn {
-                padding: 0.5rem 1rem;
-                font-size: 0.9rem;
-            }
-        }
-
-        /* Animation */
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-in-out;
+        
+        /* Smooth transitions for alerts */
+        .alert-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
     </style>
 </head>
-<body>
-    <!-- Header -->
-    <header class="header">
-        <div class="logo-container">
-            <img src="janalisu.jpg" alt="Janalisu Logo" class="logo-image">
-            <h1 class="logo-text">JANALISU EMPOWERMENT GROUP</h1>
-        </div>
-        
-        <button class="mobile-menu-btn" id="mobileMenuBtn">
-            <i class="fas fa-bars"></i>
-        </button>
-        
-        <nav class="nav-menu" id="navMenu">
-            <a href="admin_dashboard.php" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-            <a href="students.php" class="nav-item"><i class="fas fa-users"></i> Students</a>
-            <a href="staffs.php" class="nav-item"><i class="fas fa-user-tie"></i> Staff</a>
-            <a href="add_events.php" class="nav-item active"><i class="fas fa-calendar-alt"></i> Events</a>
-            
-            <div class="user-section">
-                <div class="welcome-text">
-                    <div>Welcome,</div>
-                    <strong>Admin</strong>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Title -->
+                <div class="flex items-center">
+                    <button onclick="goBack()" class="mr-4 p-2 rounded-md hover:bg-gray-100 transition duration-200">
+                        <i data-feather="arrow-left" class="h-5 w-5 text-gray-600"></i>
+                    </button>
+                    <div class="flex items-center">
+                        <i data-feather="calendar" class="h-8 w-8 text-blue-600"></i>
+                        <div class="ml-3">
+                            <h1 class="text-xl font-bold text-gray-900">Event Management</h1>
+                        </div>
+                    </div>
                 </div>
-                <button class="btn btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                
+                <!-- Back to Dashboard Button -->
+                <button onclick="goBack()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center space-x-2">
+                    <i data-feather="home" class="h-4 w-4"></i>
+                    <span class="hidden sm:inline">Dashboard</span>
+                </button>
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
+
+    <!-- Alert Messages -->
+    <?php if (!empty($message)): ?>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 alert-transition">
+        <div class="<?php echo $message_type === 'success' ? 'bg-green-100 border-green-500 text-green-700' : 'bg-red-100 border-red-500 text-red-700'; ?> border-l-4 p-4 rounded-md shadow-sm">
+            <div class="flex items-center">
+                <i data-feather="<?php echo $message_type === 'success' ? 'check-circle' : 'alert-circle'; ?>" class="h-5 w-5 mr-2"></i>
+                <span><?php echo htmlspecialchars($message); ?></span>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Main Content -->
-    <main class="container">
-        <div class="page-header fade-in">
-            <h1 class="page-title">Event Management</h1>
-            <p class="page-subtitle">Manage your organization's events and activities</p>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Event Management</h2>
+            <p class="text-gray-600">Add, edit, and manage your events</p>
         </div>
 
-        <!-- Messages -->
-        <?php if ($message): ?>
-            <div class="alert alert-<?php echo $message_type === 'error' ? 'error' : 'success'; ?> fade-in">
-                <?php echo htmlspecialchars($message); ?>
-            </div>
-        <?php endif; ?>
-
-        <!-- Toggle Button -->
-        <button class="toggle-btn" id="toggleFormBtn">
-            <i class="fas fa-plus"></i>
-            <?php echo $edit_event ? 'Edit Event' : 'Add New Event'; ?>
-        </button>
-
         <!-- Add/Edit Event Form -->
-        <div id="eventForm" class="card <?php echo !$edit_event ? 'hidden' : ''; ?> fade-in">
-            <div class="card-header">
-                <?php echo $edit_event ? 'Edit Event' : 'Add New Event'; ?>
+        <div class="bg-white rounded-lg shadow-md mb-8 fade-in-up">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">
+                    <?php echo $edit_event ? 'Edit Event' : 'Add New Event'; ?>
+                </h3>
             </div>
-            <div class="card-body">
-                <form method="POST" action="">
+            <div class="p-6">
+                <form method="POST" class="space-y-6">
                     <input type="hidden" name="action" value="<?php echo $edit_event ? 'edit' : 'add'; ?>">
                     <?php if ($edit_event): ?>
                         <input type="hidden" name="event_id" value="<?php echo $edit_event['event_id']; ?>">
                     <?php endif; ?>
-                    
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label">Event Title *</label>
-                                <input type="text" name="title" class="form-control" required
-                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['title']) : ''; ?>">
+
+                    <!-- Event Information -->
+                    <div>
+                        <h4 class="text-md font-medium text-gray-900 mb-4">Event Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Title *</label>
+                                <input type="text" id="title" name="title" required
+                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['title']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label">Description *</label>
-                                <textarea name="description" class="form-control" rows="4" required><?php echo $edit_event ? htmlspecialchars($edit_event['description']) : ''; ?></textarea>
+                            <div>
+                                <label for="event_date" class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                                <input type="date" id="event_date" name="event_date" required
+                                       value="<?php echo $edit_event ? $edit_event['event_date'] : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Event Date *</label>
-                                <input type="date" name="event_date" class="form-control" required
-                                       value="<?php echo $edit_event ? $edit_event['event_date'] : ''; ?>">
+                            <div>
+                                <label for="start_time" class="block text-sm font-medium text-gray-700 mb-2">Start Time *</label>
+                                <input type="time" id="start_time" name="start_time" required
+                                       value="<?php echo $edit_event ? substr($edit_event['start_time'], 0, 5) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Start Time *</label>
-                                <input type="time" name="start_time" class="form-control" required
-                                       value="<?php echo $edit_event ? $edit_event['start_time'] : ''; ?>">
+                            <div>
+                                <label for="end_time" class="block text-sm font-medium text-gray-700 mb-2">End Time *</label>
+                                <input type="time" id="end_time" name="end_time" required
+                                       value="<?php echo $edit_event ? substr($edit_event['end_time'], 0, 5) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">End Time *</label>
-                                <input type="time" name="end_time" class="form-control" required
-                                       value="<?php echo $edit_event ? $edit_event['end_time'] : ''; ?>">
+                            <div>
+                                <label for="location" class="block text-sm font-medium text-gray-700 mb-2">Location *</label>
+                                <input type="text" id="location" name="location" required
+                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['location']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Location *</label>
-                                <input type="text" name="location" class="form-control" required
-                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['location']) : ''; ?>">
+                            <div>
+                                <label for="organizer" class="block text-sm font-medium text-gray-700 mb-2">Organizer *</label>
+                                <input type="text" id="organizer" name="organizer" required
+                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['organizer']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Organizer *</label>
-                                <input type="text" name="organizer" class="form-control" required
-                                       value="<?php echo $edit_event ? htmlspecialchars($edit_event['organizer']) : ''; ?>">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Status</label>
-                                <select name="status" class="form-control form-select" required>
-                                    <option value="Upcoming" <?php echo ($edit_event && $edit_event['status'] == 'Upcoming') ? 'selected' : ''; ?>>Upcoming</option>
-                                    <option value="Ongoing" <?php echo ($edit_event && $edit_event['status'] == 'Ongoing') ? 'selected' : ''; ?>>Ongoing</option>
-                                    <option value="Completed" <?php echo ($edit_event && $edit_event['status'] == 'Completed') ? 'selected' : ''; ?>>Completed</option>
-                                    <option value="Cancelled" <?php echo ($edit_event && $edit_event['status'] == 'Cancelled') ? 'selected' : ''; ?>>Cancelled</option>
+                            <div>
+                                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status *</label>
+                                <select id="status" name="status" required
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Scheduled" <?php echo ($edit_event && $edit_event['status'] === 'Scheduled') ? 'selected' : ''; ?>>Scheduled</option>
+                                    <option value="Cancelled" <?php echo ($edit_event && $edit_event['status'] === 'Cancelled') ? 'selected' : ''; ?>>Cancelled</option>
+                                    <option value="Completed" <?php echo ($edit_event && $edit_event['status'] === 'Completed') ? 'selected' : ''; ?>>Completed</option>
+                                    <option value="Postponed" <?php echo ($edit_event && $edit_event['status'] === 'Postponed') ? 'selected' : ''; ?>>Postponed</option>
                                 </select>
                             </div>
                         </div>
+                        <div class="mt-6">
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea id="description" name="description" rows="4"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"><?php echo $edit_event ? htmlspecialchars($edit_event['description']) : ''; ?></textarea>
+                        </div>
                     </div>
-                    
-                    <div class="btn-group">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> <?php echo $edit_event ? 'Update Event' : 'Add Event'; ?>
+
+                    <!-- Form Actions -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                        <button type="submit" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md font-medium transition duration-200 flex items-center justify-center space-x-2">
+                            <i data-feather="<?php echo $edit_event ? 'save' : 'plus'; ?>" class="h-4 w-4"></i>
+                            <span><?php echo $edit_event ? 'Update Event' : 'Add Event'; ?></span>
                         </button>
-                        <button type="button" class="btn btn-secondary" onclick="cancelForm()">
-                            <i class="fas fa-times"></i> Cancel
-                        </button>
+                        <?php if ($edit_event): ?>
+                        <a href="add_events.php" class="flex-1 sm:flex-none bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-md font-medium transition duration-200 flex items-center justify-center space-x-2">
+                            <i data-feather="x" class="h-4 w-4"></i>
+                            <span>Cancel</span>
+                        </a>
+                        <?php endif; ?>
                     </div>
                 </form>
             </div>
         </div>
 
         <!-- Events List -->
-        <div class="card fade-in">
-            <div class="card-header">
-                Upcoming Events (<?php echo count($events); ?> total)
+        <div class="bg-white rounded-lg shadow-md fade-in-up" style="animation-delay: 0.2s;">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Upcoming Events</h3>
             </div>
             
-            <div class="card-body">
+            <!-- Mobile View -->
+            <div class="md:hidden">
                 <?php if (empty($events)): ?>
-                    <div class="text-center text-muted py-4">
-                        <i class="fas fa-calendar-alt fa-3x mb-3"></i>
-                        <h4>No events scheduled</h4>
-                        <p>Add your first event using the button above</p>
+                    <div class="p-6 text-center text-gray-500">
+                        <i data-feather="calendar" class="h-12 w-12 mx-auto mb-4 text-gray-300"></i>
+                        <p>No events found.</p>
                     </div>
                 <?php else: ?>
-                    <div class="event-cards">
-                        <?php foreach ($events as $event): 
-                            $status_class = '';
-                            switch($event['status']) {
-                                case 'Upcoming': $status_class = 'status-upcoming'; break;
-                                case 'Ongoing': $status_class = 'status-ongoing'; break;
-                                case 'Completed': $status_class = 'status-completed'; break;
-                                case 'Cancelled': $status_class = 'status-cancelled'; break;
-                            }
-                        ?>
-                            <div class="event-card">
-                                <div class="event-header">
-                                    <div class="event-date">
-                                        <?php echo date('M j', strtotime($event['event_date'])); ?>
-                                    </div>
-                                    <h3 class="event-title"><?php echo htmlspecialchars($event['title']); ?></h3>
-                                    <span class="event-status <?php echo $status_class; ?>">
-                                        <?php echo $event['status']; ?>
-                                    </span>
-                                </div>
-                                <div class="event-body">
-                                    <div class="event-details">
-                                        <div class="event-detail">
-                                            <i class="fas fa-clock"></i>
-                                            <div>
-                                                <strong>Time:</strong> 
-                                                <?php echo date('g:i A', strtotime($event['start_time'])) . ' - ' . date('g:i A', strtotime($event['end_time'])); ?>
-                                            </div>
-                                        </div>
-                                        <div class="event-detail">
-                                            <i class="fas fa-map-marker-alt"></i>
-                                            <div><strong>Location:</strong> <?php echo htmlspecialchars($event['location']); ?></div>
-                                        </div>
-                                        <div class="event-detail">
-                                            <i class="fas fa-user-tie"></i>
-                                            <div><strong>Organizer:</strong> <?php echo htmlspecialchars($event['organizer']); ?></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <p class="event-description">
-                                        <?php echo htmlspecialchars($event['description']); ?>
-                                    </p>
-                                    
-                                    <div class="d-flex gap-2">
-                                        <a href="?edit=<?php echo $event['event_id']; ?>" class="btn btn-success btn-sm">
-                                            <i class="fas fa-edit"></i> Edit
-                                        </a>
-                                        <form method="POST" onsubmit="return confirm('Are you sure you want to delete this event?');">
-                                            <input type="hidden" name="action" value="delete">
-                                            <input type="hidden" name="event_id" value="<?php echo $event['event_id']; ?>">
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                                <i class="fas fa-trash-alt"></i> Delete
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
+                    <div class="divide-y divide-gray-200">
+                        <?php foreach ($events as $event): ?>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-gray-900">
+                                    <?php echo htmlspecialchars($event['title']); ?>
+                                </h4>
+                                <span class="px-2 py-1 text-xs rounded-full <?php echo $event['status'] === 'Scheduled' ? 'bg-green-100 text-green-800' : ($event['status'] === 'Completed' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'); ?>">
+                                    <?php echo htmlspecialchars($event['status']); ?>
+                                </span>
                             </div>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <p><strong>Date:</strong> <?php echo date('M j, Y', strtotime($event['event_date'])); ?></p>
+                                <p><strong>Time:</strong> <?php echo date('g:i a', strtotime($event['start_time'])) . ' - ' . date('g:i a', strtotime($event['end_time'])); ?></p>
+                                <p><strong>Location:</strong> <?php echo htmlspecialchars($event['location']); ?></p>
+                                <p><strong>Organizer:</strong> <?php echo htmlspecialchars($event['organizer']); ?></p>
+                            </div>
+                            <div class="flex space-x-2 mt-3">
+                                <a href="?edit=<?php echo $event['event_id']; ?>" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-sm font-medium transition duration-200 text-center">
+                                    Edit
+                                </a>
+                                <button onclick="deleteEvent(<?php echo $event['event_id']; ?>)" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-md text-sm font-medium transition duration-200">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
                         <?php endforeach; ?>
                     </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Desktop View -->
+            <div class="hidden md:block overflow-x-auto custom-scrollbar">
+                <?php if (empty($events)): ?>
+                    <div class="p-8 text-center text-gray-500">
+                        <i data-feather="calendar" class="h-16 w-16 mx-auto mb-4 text-gray-300"></i>
+                        <p class="text-lg">No events found.</p>
+                        <p class="text-sm">Add your first event using the form above.</p>
+                    </div>
+                <?php else: ?>
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organizer</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <?php foreach ($events as $event): ?>
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        <?php echo htmlspecialchars($event['title']); ?>
+                                    </div>
+                                    <div class="text-sm text-gray-500 mt-1">
+                                      <?php echo htmlspecialchars(substr($event['description'], 0, 50) . (strlen($event['description']) > 50 ? '...' : '')); ?>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo date('M j, Y', strtotime($event['event_date'])); ?></div>
+                                    <div class="text-sm text-gray-500"><?php echo date('g:i a', strtotime($event['start_time'])) . ' - ' . date('g:i a', strtotime($event['end_time'])); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo htmlspecialchars($event['location']); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo htmlspecialchars($event['organizer']); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?php echo $event['status'] === 'Scheduled' ? 'bg-green-100 text-green-800' : ($event['status'] === 'Completed' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'); ?>">
+                                        <?php echo htmlspecialchars($event['status']); ?>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                    <a href="?edit=<?php echo $event['event_id']; ?>" class="text-blue-600 hover:text-blue-900 transition duration-150">Edit</a>
+                                    <button onclick="deleteEvent(<?php echo $event['event_id']; ?>)" class="text-red-600 hover:text-red-900 transition duration-150">Delete</button>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 <?php endif; ?>
             </div>
         </div>
     </main>
 
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-container">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <i data-feather="alert-triangle" class="h-6 w-6 text-red-600 mr-3"></i>
+                    <h3 class="text-lg font-medium text-gray-900">Confirm Delete</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-6">Are you sure you want to delete this event? This action cannot be undone.</p>
+                <div class="flex space-x-3">
+                    <button onclick="confirmDelete()" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                        Delete
+                    </button>
+                    <button onclick="closeDeleteModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Mobile menu toggle
-        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
-            document.getElementById('navMenu').classList.toggle('show');
-        });
+        // Initialize Feather Icons
+        feather.replace();
 
-        // Toggle form visibility
-        const toggleFormBtn = document.getElementById('toggleFormBtn');
-        const eventForm = document.getElementById('eventForm');
-        
-        function toggleForm() {
-            eventForm.classList.toggle('hidden');
-            if (eventForm.classList.contains('hidden')) {
-                toggleFormBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Event';
-                // Clear edit mode if form is hidden
-                if (window.location.search.includes('edit=')) {
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-            } else {
-                toggleFormBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
-            }
-        }
-        
-        toggleFormBtn.addEventListener('click', toggleForm);
-
-        // Cancel form
-        function cancelForm() {
-            eventForm.classList.add('hidden');
-            toggleFormBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Event';
-            // Clear edit mode
-            if (window.location.search.includes('edit=')) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
+        // Navigation functions
+        function goBack() {
+            window.location.href = 'admin_dashboard.php';
         }
 
-        // Logout function
-        function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                window.location.href = 'index.php';
+        // Delete functionality
+        let deleteEventId = null;
+
+        function deleteEvent(eventId) {
+            deleteEventId = eventId;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            deleteEventId = null;
+        }
+
+        function confirmDelete() {
+            if (deleteEventId) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '';
+                form.innerHTML = `
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="event_id" value="${deleteEventId}">
+                `;
+                document.body.appendChild(form);
+                form.submit();
             }
         }
 
-        // Auto-hide messages after 5 seconds
-        const messages = document.querySelectorAll('.alert');
-        messages.forEach(message => {
-            setTimeout(() => {
-                message.style.opacity = '0';
+        // Form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    const startTime = document.getElementById('start_time').value;
+                    const endTime = document.getElementById('end_time').value;
+                    
+                    if (startTime && endTime && startTime >= endTime) {
+                        e.preventDefault();
+                        alert('End time must be after start time');
+                        return false;
+                    }
+                });
+            }
+
+            // Auto-hide alerts after 5 seconds
+            const alerts = document.querySelectorAll('[class*="bg-green-100"], [class*="bg-red-100"]');
+            alerts.forEach(alert => {
                 setTimeout(() => {
-                    message.remove();
-                }, 300);
-            }, 5000);
-        });
-
-        // If in edit mode, ensure form is visible
-        <?php if ($edit_event): ?>
-            document.addEventListener('DOMContentLoaded', function() {
-                eventForm.classList.remove('hidden');
-                toggleFormBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 300);
+                }, 5000);
             });
-        <?php endif; ?>
+        });
     </script>
 </body>
 </html>

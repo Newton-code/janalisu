@@ -164,807 +164,433 @@ if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Management - JANALISU Admin</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Staff Management - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
     <style>
-        :root {
-            --primary-color: #4a6bff;
-            --primary-dark: #3a56cc;
-            --secondary-color: #6c757d;
-            --success-color: #28a745;
-            --danger-color: #dc3545;
-            --warning-color: #ffc107;
-            --info-color: #17a2b8;
-            --light-color: #f8f9fa;
-            --dark-color: #343a40;
-            --white: #ffffff;
-            --gray-light: #e9ecef;
-            --gray: #6c757d;
-            --gray-dark: #495057;
-            --border-radius: 0.375rem;
-            --box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-            --transition: all 0.3s ease;
+        /* Custom animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
         }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-            line-height: 1.6;
+        
+        .card-hover {
+            transition: all 0.3s ease;
         }
-
-        /* Header Styles */
-        .header {
-            background: var(--white);
-            padding: 1rem 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-right: 1rem;
-        }
-
-        .logo-image {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid transparent;
-            background: linear-gradient(var(--white), var(--white)) padding-box,
-                        linear-gradient(135deg, var(--danger-color) 0%, var(--primary-color) 50%, var(--info-color) 100%) border-box;
-            box-shadow: var(--box-shadow);
-            transition: var(--transition);
-        }
-
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, var(--danger-color) 0%, var(--primary-color) 50%, var(--info-color) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .nav-menu {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            margin: 1rem 0;
-        }
-
-        .nav-item {
-            padding: 0.5rem 1rem;
-            text-decoration: none;
-            color: var(--gray);
-            font-weight: 500;
-            border-radius: 2rem;
-            transition: var(--transition);
-            font-size: 0.9rem;
-        }
-
-        .nav-item.active {
-            background: var(--primary-color);
-            color: var(--white);
-        }
-
-        .nav-item:hover {
-            background: var(--gray-light);
-            color: var(--dark-color);
-        }
-
-        .nav-item.active:hover {
-            background: var(--primary-dark);
-        }
-
-        .user-section {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .welcome-text {
-            color: var(--gray);
-            font-size: 0.8rem;
-            text-align: right;
-        }
-
-        .btn {
-            padding: 0.5rem 1rem;
-            border: none;
-            border-radius: 2rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: var(--transition);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: var(--white);
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-dark);
+        
+        .card-hover:hover {
             transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
         }
 
-        .btn-secondary {
-            background: var(--secondary-color);
-            color: var(--white);
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
         }
-
-        .btn-secondary:hover {
-            background: #5a6268;
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
         }
-
-        .btn-success {
-            background: var(--success-color);
-            color: var(--white);
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
         }
-
-        .btn-success:hover {
-            background: #218838;
-        }
-
-        .btn-danger {
-            background: var(--danger-color);
-            color: var(--white);
-        }
-
-        .btn-danger:hover {
-            background: #c82333;
-        }
-
-        .btn-sm {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.8rem;
-        }
-
-        /* Main Content */
-        .container {
-            padding: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .page-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .page-title {
-            color: var(--dark-color);
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .page-subtitle {
-            color: var(--gray);
-            font-size: 1rem;
-        }
-
-        /* Card Styles */
-        .card {
-            background: var(--white);
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            margin-bottom: 2rem;
-            overflow: hidden;
-        }
-
-        .card-header {
-            background: var(--primary-color);
-            color: var(--white);
-            padding: 1rem 1.5rem;
-            font-size: 1.25rem;
-            font-weight: 500;
-        }
-
-        .card-body {
-            padding: 1.5rem;
-        }
-
-        /* Message Styles */
-        .alert {
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-            border-radius: var(--border-radius);
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        /* Form Styles */
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-            color: var(--gray-dark);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--gray-light);
-            border-radius: var(--border-radius);
-            font-size: 1rem;
-            transition: var(--transition);
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
-        }
-
-        .form-select {
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 0.75rem center;
-            background-size: 16px 12px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 1.5rem;
-        }
-
-        /* Grid System */
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: 0 -0.75rem;
-        }
-
-        .col {
-            flex: 1 0 0%;
-            padding: 0 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .col-12 {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-
-        /* Table Styles */
-        .table-responsive {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 1rem;
-        }
-
-        .table th,
-        .table td {
-            padding: 0.75rem;
-            vertical-align: top;
-            border-top: 1px solid var(--gray-light);
-            text-align: left;
-        }
-
-        .table thead th {
-            vertical-align: bottom;
-            border-bottom: 2px solid var(--gray-light);
-            background: var(--light-color);
-            color: var(--gray-dark);
-            font-weight: 600;
-        }
-
-        .table tbody tr:hover {
-            background-color: rgba(0, 0, 0, 0.02);
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 0.35em 0.65em;
-            font-size: 0.75em;
-            font-weight: 700;
-            line-height: 1;
-            text-align: center;
-            white-space: nowrap;
-            vertical-align: baseline;
-            border-radius: 0.25rem;
-        }
-
-        .badge-success {
-            color: #fff;
-            background-color: var(--success-color);
-        }
-
-        .badge-danger {
-            color: #fff;
-            background-color: var(--danger-color);
-        }
-
-        /* Utility Classes */
-        .text-center {
-            text-align: center;
-        }
-
-        .text-muted {
-            color: var(--gray) !important;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Toggle Button */
-        .toggle-btn {
-            background: var(--primary-color);
-            color: var(--white);
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 2rem;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            margin-bottom: 1.5rem;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .toggle-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-
-        /* Mobile Menu */
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            color: var(--gray-dark);
-            cursor: pointer;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 992px) {
-            .col {
-                flex: 0 0 50%;
-                max-width: 50%;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .header {
-                padding: 1rem;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .nav-menu {
-                display: none;
-                width: 100%;
-                flex-direction: column;
-                margin: 1rem 0 0;
-            }
-
-            .nav-menu.show {
-                display: flex;
-            }
-
-            .nav-item {
-                width: 100%;
-                text-align: center;
-            }
-
-            .user-section {
-                width: 100%;
-                justify-content: center;
-                margin-top: 1rem;
-            }
-
-            .col {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-
-            .table th, 
-            .table td {
-                padding: 0.5rem;
-                font-size: 0.85rem;
-            }
-
-            .btn-group {
-                flex-direction: column;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .container {
-                padding: 1rem;
-            }
-
-            .page-title {
-                font-size: 1.5rem;
-            }
-
-            .card-header {
-                padding: 0.75rem 1rem;
-                font-size: 1rem;
-            }
-
-            .card-body {
-                padding: 1rem;
-            }
-
-            .form-control {
-                padding: 0.5rem;
-            }
-
-            .toggle-btn {
-                padding: 0.5rem 1rem;
-                font-size: 0.9rem;
-            }
-        }
-
-        /* Animation */
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-in-out;
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
         }
     </style>
 </head>
-<body>
-    <!-- Header -->
-    <header class="header">
-        <div class="logo-container">
-            <img src="janalisu.jpg" alt="Janalisu Logo" class="logo-image">
-            <h1 class="logo-text">JANALISU EMPOWERMENT GROUP</h1>
-        </div>
-        
-        <button class="mobile-menu-btn" id="mobileMenuBtn">
-            <i class="fas fa-bars"></i>
-        </button>
-        
-        <nav class="nav-menu" id="navMenu">
-            <a href="admin_dashboard.php" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-            <a href="students.php" class="nav-item"><i class="fas fa-users"></i> Students</a>
-            <a href="staffs.php" class="nav-item active"><i class="fas fa-user-tie"></i> Staff</a>
-            <a href="add_events.php" class="nav-item"><i class="fas fa-calendar-alt"></i> Events</a>
-            
-            <div class="user-section">
-                <div class="welcome-text">
-                    <div>Welcome,</div>
-                    <strong>Admin</strong>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Title -->
+                <div class="flex items-center">
+                    <button onclick="goBack()" class="mr-4 p-2 rounded-md hover:bg-gray-100 transition duration-200">
+                        <i data-feather="arrow-left" class="h-5 w-5 text-gray-600"></i>
+                    </button>
+                    <div class="flex items-center">
+                        <i data-feather="users" class="h-8 w-8 text-blue-600"></i>
+                        <div class="ml-3">
+                            <h1 class="text-xl font-bold text-gray-900">Staff Management</h1>
+                        </div>
+                    </div>
                 </div>
-                <button class="btn btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                
+                <!-- Back to Dashboard Button -->
+                <button onclick="goBack()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center space-x-2">
+                    <i data-feather="home" class="h-4 w-4"></i>
+                    <span class="hidden sm:inline">Dashboard</span>
+                </button>
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
+
+    <!-- Alert Messages -->
+    <?php if (!empty($message)): ?>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="<?php echo $message_type === 'success' ? 'bg-green-100 border-green-500 text-green-700' : 'bg-red-100 border-red-500 text-red-700'; ?> border-l-4 p-4 rounded-md shadow-sm">
+            <div class="flex items-center">
+                <i data-feather="<?php echo $message_type === 'success' ? 'check-circle' : 'alert-circle'; ?>" class="h-5 w-5 mr-2"></i>
+                <span><?php echo htmlspecialchars($message); ?></span>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Main Content -->
-    <main class="container">
-        <div class="page-header fade-in">
-            <h1 class="page-title">Staff Management</h1>
-            <p class="page-subtitle">Manage your organization's staff members</p>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Staff Management</h2>
+            <p class="text-gray-600">Add, edit, and manage your staff members</p>
         </div>
 
-        <!-- Messages -->
-        <?php if ($message): ?>
-            <div class="alert alert-<?php echo $message_type === 'error' ? 'error' : 'success'; ?> fade-in">
-                <?php echo htmlspecialchars($message); ?>
-            </div>
-        <?php endif; ?>
-
-        <!-- Toggle Button -->
-        <button class="toggle-btn" id="toggleFormBtn">
-            <i class="fas fa-plus"></i>
-            <?php echo $edit_staff ? 'Edit Staff Member' : 'Add New Staff Member'; ?>
-        </button>
-
         <!-- Add/Edit Staff Form -->
-        <div id="staffForm" class="card <?php echo !$edit_staff ? 'hidden' : ''; ?> fade-in">
-            <div class="card-header">
-                <?php echo $edit_staff ? 'Edit Staff Member' : 'Add New Staff Member'; ?>
+        <div class="bg-white rounded-lg shadow-md mb-8 fade-in-up">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">
+                    <?php echo $edit_staff ? 'Edit Staff Member' : 'Add New Staff Member'; ?>
+                </h3>
             </div>
-            <div class="card-body">
-                <form method="POST" action="">
+            <div class="p-6">
+                <form method="POST" class="space-y-6">
                     <input type="hidden" name="action" value="<?php echo $edit_staff ? 'edit' : 'add'; ?>">
                     <?php if ($edit_staff): ?>
                         <input type="hidden" name="employee_id" value="<?php echo $edit_staff['employee_id']; ?>">
                     <?php endif; ?>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">First Name *</label>
-                                <input type="text" name="first_name" class="form-control" required
-                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['first_name']) : ''; ?>">
+
+                    <!-- Personal Information -->
+                    <div>
+                        <h4 class="text-md font-medium text-gray-900 mb-4">Personal Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="first_name" class="block text-sm font-medium text-gray-700 mb-2">First Name *</label>
+                                <input type="text" id="first_name" name="first_name" required
+                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['first_name']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Last Name *</label>
-                                <input type="text" name="last_name" class="form-control" required
-                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['last_name']) : ''; ?>">
+                            <div>
+                                <label for="last_name" class="block text-sm font-medium text-gray-700 mb-2">Last Name *</label>
+                                <input type="text" id="last_name" name="last_name" required
+                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['last_name']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Email *</label>
-                                <input type="email" name="email" class="form-control" required
-                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['email']) : ''; ?>">
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                                <input type="email" id="email" name="email" required
+                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['email']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Phone *</label>
-                                <input type="tel" name="phone" class="form-control" required
-                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['phone']) : ''; ?>">
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required
+                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['phone']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Position *</label>
-                                <input type="text" name="position" class="form-control" required
-                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['position']) : ''; ?>">
+
+                    <!-- Professional Information -->
+                    <div>
+                        <h4 class="text-md font-medium text-gray-900 mb-4">Professional Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                                <label for="position" class="block text-sm font-medium text-gray-700 mb-2">Position *</label>
+                                <input type="text" id="position" name="position" required
+                                       value="<?php echo $edit_staff ? htmlspecialchars($edit_staff['position']) : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Department *</label>
-                                <select name="department" class="form-control form-select" required>
+                            <div>
+                                <label for="department" class="block text-sm font-medium text-gray-700 mb-2">Department *</label>
+                                <select id="department" name="department" required
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                     <option value="">Select Department</option>
-                                    <option value="Administration" <?php echo ($edit_staff && $edit_staff['department'] == 'Administration') ? 'selected' : ''; ?>>Administration</option>
-                                    <option value="Training" <?php echo ($edit_staff && $edit_staff['department'] == 'Training') ? 'selected' : ''; ?>>Training</option>
-                                    <option value="Community Outreach" <?php echo ($edit_staff && $edit_staff['department'] == 'Community Outreach') ? 'selected' : ''; ?>>Community Outreach</option>
-                                    <option value="Finance" <?php echo ($edit_staff && $edit_staff['department'] == 'Finance') ? 'selected' : ''; ?>>Finance</option>
-                                    <option value="Human Resources" <?php echo ($edit_staff && $edit_staff['department'] == 'Human Resources') ? 'selected' : ''; ?>>Human Resources</option>
-                                    <option value="Project Management" <?php echo ($edit_staff && $edit_staff['department'] == 'Project Management') ? 'selected' : ''; ?>>Project Management</option>
+                                    <option value="Administration" <?php echo ($edit_staff && $edit_staff['department'] === 'Administration') ? 'selected' : ''; ?>>Administration</option>
+                                    <option value="Academic" <?php echo ($edit_staff && $edit_staff['department'] === 'Academic') ? 'selected' : ''; ?>>Academic</option>
+                                    <option value="Finance" <?php echo ($edit_staff && $edit_staff['department'] === 'Finance') ? 'selected' : ''; ?>>Finance</option>
+                                    <option value="IT" <?php echo ($edit_staff && $edit_staff['department'] === 'IT') ? 'selected' : ''; ?>>IT</option>
+                                    <option value="HR" <?php echo ($edit_staff && $edit_staff['department'] === 'HR') ? 'selected' : ''; ?>>HR</option>
+                                    <option value="Maintenance" <?php echo ($edit_staff && $edit_staff['department'] === 'Maintenance') ? 'selected' : ''; ?>>Maintenance</option>
+                                    <option value="Security" <?php echo ($edit_staff && $edit_staff['department'] === 'Security') ? 'selected' : ''; ?>>Security</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="salary" class="block text-sm font-medium text-gray-700 mb-2">Salary</label>
+                                <input type="number" id="salary" name="salary" step="0.01" min="0"
+                                       value="<?php echo $edit_staff ? $edit_staff['salary'] : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label for="hire_date" class="block text-sm font-medium text-gray-700 mb-2">Hire Date *</label>
+                                <input type="date" id="hire_date" name="hire_date" required
+                                       value="<?php echo $edit_staff ? $edit_staff['hire_date'] : ''; ?>"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status *</label>
+                                <select id="status" name="status" required
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="Active" <?php echo ($edit_staff && $edit_staff['status'] === 'Active') ? 'selected' : ''; ?>>Active</option>
+                                    <option value="Inactive" <?php echo ($edit_staff && $edit_staff['status'] === 'Inactive') ? 'selected' : ''; ?>>Inactive</option>
+                                    <option value="On Leave" <?php echo ($edit_staff && $edit_staff['status'] === 'On Leave') ? 'selected' : ''; ?>>On Leave</option>
                                 </select>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Salary</label>
-                                <input type="number" name="salary" class="form-control" step="0.01" min="0"
-                                       value="<?php echo $edit_staff ? $edit_staff['salary'] : ''; ?>">
+
+                    <!-- Additional Information -->
+                    <div>
+                        <h4 class="text-md font-medium text-gray-900 mb-4">Additional Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                <textarea id="address" name="address" rows="3"
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"><?php echo $edit_staff ? htmlspecialchars($edit_staff['address']) : ''; ?></textarea>
                             </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Hire Date</label>
-                                <input type="date" name="hire_date" class="form-control"
-                                       value="<?php echo $edit_staff ? $edit_staff['hire_date'] : ''; ?>">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Status</label>
-                                <select name="status" class="form-control form-select">
-                                    <option value="Active" <?php echo ($edit_staff && $edit_staff['status'] == 'Active') ? 'selected' : ''; ?>>Active</option>
-                                    <option value="Inactive" <?php echo ($edit_staff && $edit_staff['status'] == 'Inactive') ? 'selected' : ''; ?>>Inactive</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div class="col">
-                            <div class="form-group">
-                                <label class="form-label">Password <?php echo $edit_staff ? '(Leave blank to keep current)' : '*'; ?></label>
-                                <input type="password" name="password" class="form-control" <?php echo !$edit_staff ? 'required' : ''; ?>>
+                            <div>
+                                <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Password <?php echo $edit_staff ? '(Leave blank to keep current)' : '*'; ?>
+                                </label>
+                                <input type="password" id="password" name="password" <?php echo $edit_staff ? '' : 'required'; ?>
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <p class="text-xs text-gray-500 mt-1">Minimum 6 characters</p>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label">Address</label>
-                                <textarea name="address" class="form-control" rows="3"><?php echo $edit_staff ? htmlspecialchars($edit_staff['address']) : ''; ?></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="btn-group">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> <?php echo $edit_staff ? 'Update Staff' : 'Add Staff'; ?>
+
+                    <!-- Form Actions -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                        <button type="submit" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md font-medium transition duration-200 flex items-center justify-center space-x-2">
+                            <i data-feather="<?php echo $edit_staff ? 'save' : 'user-plus'; ?>" class="h-4 w-4"></i>
+                            <span><?php echo $edit_staff ? 'Update Staff' : 'Add Staff'; ?></span>
                         </button>
-                        <button type="button" class="btn btn-secondary" onclick="cancelForm()">
-                            <i class="fas fa-times"></i> Cancel
-                        </button>
+                        <?php if ($edit_staff): ?>
+                        <a href="staffs.php" class="flex-1 sm:flex-none bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-md font-medium transition duration-200 flex items-center justify-center space-x-2">
+                            <i data-feather="x" class="h-4 w-4"></i>
+                            <span>Cancel</span>
+                        </a>
+                        <?php endif; ?>
                     </div>
                 </form>
             </div>
         </div>
 
         <!-- Staff List -->
-        <div class="card fade-in">
-            <div class="card-header">
-                Staff Members (<?php echo count($staff_members); ?> total)
+        <div class="bg-white rounded-lg shadow-md fade-in-up" style="animation-delay: 0.2s;">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Staff Members</h3>
             </div>
             
-            <div class="card-body">
+            <!-- Mobile View -->
+            <div class="md:hidden">
                 <?php if (empty($staff_members)): ?>
-                    <div class="text-center text-muted py-4">
-                        <i class="fas fa-user-tie fa-3x mb-3"></i>
-                        <h4>No staff members found</h4>
-                        <p>Add your first staff member using the button above</p>
+                    <div class="p-6 text-center text-gray-500">
+                        <i data-feather="users" class="h-12 w-12 mx-auto mb-4 text-gray-300"></i>
+                        <p>No staff members found.</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Position</th>
-                                    <th>Department</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($staff_members as $staff): ?>
-                                    <tr>
-                                        <td>
-                                            <strong><?php echo htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']); ?></strong><br>
-                                            <small class="text-muted"><?php echo htmlspecialchars($staff['email']); ?></small>
-                                        </td>
-                                        <td><?php echo htmlspecialchars($staff['position']); ?></td>
-                                        <td><?php echo htmlspecialchars($staff['department']); ?></td>
-                                        <td>
-                                            <span class="badge <?php echo $staff['status'] == 'Active' ? 'badge-success' : 'badge-danger'; ?>">
-                                                <?php echo $staff['status']; ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex gap-2">
-                                                <a href="?edit=<?php echo $staff['employee_id']; ?>" class="btn btn-success btn-sm">
-                                                    <i class="fas fa-edit"></i> Edit
-                                                </a>
-                                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
-                                                    <input type="hidden" name="action" value="delete">
-                                                    <input type="hidden" name="employee_id" value="<?php echo $staff['employee_id']; ?>">
-                                                    <button type="submit" class="btn btn-danger btn-sm">
-                                                        <i class="fas fa-trash-alt"></i> Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                    <div class="divide-y divide-gray-200">
+                        <?php foreach ($staff_members as $staff): ?>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-gray-900">
+                                    <?php echo htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']); ?>
+                                </h4>
+                                <span class="px-2 py-1 text-xs rounded-full <?php echo $staff['status'] === 'Active' ? 'bg-green-100 text-green-800' : ($staff['status'] === 'On Leave' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'); ?>">
+                                    <?php echo htmlspecialchars($staff['status']); ?>
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-600 space-y-1">
+                                <p><strong>Position:</strong> <?php echo htmlspecialchars($staff['position']); ?></p>
+                                <p><strong>Department:</strong> <?php echo htmlspecialchars($staff['department']); ?></p>
+                                <p><strong>Email:</strong> <?php echo htmlspecialchars($staff['email']); ?></p>
+                                <p><strong>Phone:</strong> <?php echo htmlspecialchars($staff['phone']); ?></p>
+                            </div>
+                            <div class="flex space-x-2 mt-3">
+                                <a href="?edit=<?php echo $staff['employee_id']; ?>" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-sm font-medium transition duration-200 text-center">
+                                    Edit
+                                </a>
+                                <button onclick="deleteStaff(<?php echo $staff['employee_id']; ?>)" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-md text-sm font-medium transition duration-200">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
                     </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Desktop View -->
+            <div class="hidden md:block overflow-x-auto custom-scrollbar">
+                <?php if (empty($staff_members)): ?>
+                    <div class="p-8 text-center text-gray-500">
+                        <i data-feather="users" class="h-16 w-16 mx-auto mb-4 text-gray-300"></i>
+                        <p class="text-lg">No staff members found.</p>
+                        <p class="text-sm">Add your first staff member using the form above.</p>
+                    </div>
+                <?php else: ?>
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <?php foreach ($staff_members as $staff): ?>
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        <?php echo htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']); ?>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo htmlspecialchars($staff['position']); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo htmlspecialchars($staff['department']); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"><?php echo htmlspecialchars($staff['email']); ?></div>
+                                    <div class="text-sm text-gray-500"><?php echo htmlspecialchars($staff['phone']); ?></div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?php echo $staff['status'] === 'Active' ? 'bg-green-100 text-green-800' : ($staff['status'] === 'On Leave' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'); ?>">
+                                        <?php echo htmlspecialchars($staff['status']); ?>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                    <a href="?edit=<?php echo $staff['employee_id']; ?>" class="text-blue-600 hover:text-blue-900 transition duration-150">Edit</a>
+                                    <button onclick="deleteStaff(<?php echo $staff['employee_id']; ?>)" class="text-red-600 hover:text-red-900 transition duration-150">Delete</button>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 <?php endif; ?>
             </div>
         </div>
     </main>
 
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="p-6">
+                <div class="flex items-center mb-4">
+                    <i data-feather="alert-triangle" class="h-6 w-6 text-red-600 mr-3"></i>
+                    <h3 class="text-lg font-medium text-gray-900">Confirm Delete</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-6">Are you sure you want to delete this staff member? This action cannot be undone.</p>
+                <div class="flex space-x-3">
+                    <button onclick="confirmDelete()" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                        Delete
+                    </button>
+                    <button onclick="closeDeleteModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-md text-sm font-medium transition duration-200">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Mobile menu toggle
-        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
-            document.getElementById('navMenu').classList.toggle('show');
-        });
+        // Initialize Feather Icons
+        feather.replace();
 
-        // Toggle form visibility
-        const toggleFormBtn = document.getElementById('toggleFormBtn');
-        const staffForm = document.getElementById('staffForm');
-        
-        function toggleForm() {
-            staffForm.classList.toggle('hidden');
-            if (staffForm.classList.contains('hidden')) {
-                toggleFormBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Staff Member';
-                // Clear edit mode if form is hidden
-                if (window.location.search.includes('edit=')) {
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-            } else {
-                toggleFormBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
-            }
-        }
-        
-        toggleFormBtn.addEventListener('click', toggleForm);
-
-        // Cancel form
-        function cancelForm() {
-            staffForm.classList.add('hidden');
-            toggleFormBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Staff Member';
-            // Clear edit mode
-            if (window.location.search.includes('edit=')) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
+        // Navigation functions
+        function goBack() {
+            window.location.href = 'admin_dashboard.php';
         }
 
-        // Logout function
-        function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                window.location.href = 'index.php';
+        // Delete functionality
+        let deleteEmployeeId = null;
+
+        function deleteStaff(employeeId) {
+            deleteEmployeeId = employeeId;
+            document.getElementById('deleteModal').classList.remove('hidden');
+            document.getElementById('deleteModal').classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            document.getElementById('deleteModal').classList.remove('flex');
+            deleteEmployeeId = null;
+        }
+
+        function confirmDelete() {
+            if (deleteEmployeeId) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.innerHTML = `
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="employee_id" value="${deleteEmployeeId}">
+                `;
+                document.body.appendChild(form);
+                form.submit();
             }
         }
 
-        // Auto-hide messages after 5 seconds
-        const messages = document.querySelectorAll('.alert');
-        messages.forEach(message => {
-            setTimeout(() => {
-                message.style.opacity = '0';
+        // Form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    const password = document.getElementById('password').value;
+                    const isEdit = document.querySelector('input[name="action"]').value === 'edit';
+                    
+                    if (!isEdit && password.length < 6) {
+                        e.preventDefault();
+                        alert('Password must be at least 6 characters long.');
+                        return false;
+                    }
+                    
+                    if (isEdit && password && password.length < 6) {
+                        e.preventDefault();
+                        alert('Password must be at least 6 characters long.');
+                        return false;
+                    }
+                });
+            }
+
+            // Auto-hide alerts after 5 seconds
+            const alerts = document.querySelectorAll('[class*="bg-green-100"], [class*="bg-red-100"]');
+            alerts.forEach(alert => {
                 setTimeout(() => {
-                    message.remove();
-                }, 300);
-            }, 5000);
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 300);
+                }, 5000);
+            });
         });
 
-        // If in edit mode, ensure form is visible
-        <?php if ($edit_staff): ?>
-            document.addEventListener('DOMContentLoaded', function() {
-                staffForm.classList.remove('hidden');
-                toggleFormBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
-            });
-        <?php endif; ?>
+        // Responsive handling
+        window.addEventListener('resize', function() {
+            // Close modal on small screens if open
+            if (window.innerWidth < 768) {
+                closeDeleteModal();
+            }
+        });
     </script>
 </body>
 </html>
