@@ -24,35 +24,88 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $pdo = getDBConnection();
+            $user = null;
+            $user_type = null;
            
-            // Get admin by username or email
-            $stmt = $pdo->prepare("SELECT * FROM admins WHERE (username = ? OR email = ?) AND status = 'active'");
+            // First, try to find user in admins table
+            $stmt = $pdo->prepare("SELECT *, 'admin' as user_type FROM admins WHERE (username = ? OR email = ?) AND status = 'active'");
             $stmt->execute([$username, $username]);
             $admin = $stmt->fetch();
+            
+            if ($admin) {
+                $user = $admin;
+                $user_type = 'admin';
+            } else {
+                // If not found in admins, try employees table
+                $stmt = $pdo->prepare("SELECT *, 'employee' as user_type FROM employees WHERE email = ? AND status = 'Active'");
+                $stmt->execute([$username]);
+                $employee = $stmt->fetch();
+                
+                if ($employee) {
+                    $user = $employee;
+                    $user_type = 'employee';
+                }
+            }
            
-            if ($admin && password_verify($password, $admin['password'])) {
-                // Update last login
-                $updateStmt = $pdo->prepare("UPDATE admins SET last_login = NOW() WHERE id = ?");
-                $updateStmt->execute([$admin['id']]);
+            // Verify password based on user type
+            $password_valid = false;
+            if ($user) {
+                if ($user_type === 'admin') {
+                    // For admins, use password_verify (assuming hashed passwords)
+                    $password_valid = password_verify($password, $user['password']);
+                } else {
+                    // For employees, check if password is hashed or plain text
+                    if (password_get_info($user['password'])['algo'] !== null) {
+                        // Password is hashed
+                        $password_valid = password_verify($password, $user['password']);
+                    } else {
+                        // Password is plain text (not recommended, but handling it)
+                        $password_valid = ($password === $user['password']);
+                    }
+                }
+            }
+            
+            if ($user && $password_valid) {
+                // Update last login based on user type
+                if ($user_type === 'admin') {
+                    $updateStmt = $pdo->prepare("UPDATE admins SET last_login = NOW() WHERE id = ?");
+                    $updateStmt->execute([$user['id']]);
+                } else {
+                    // For employees, you might want to add a last_login column or handle differently
+                    // $updateStmt = $pdo->prepare("UPDATE employees SET last_login = NOW() WHERE employee_id = ?");
+                    // $updateStmt->execute([$user['employee_id']]);
+                }
                
-                // Set session variables - MATCH admin_dashboard.php expectations
-                $_SESSION['admin_logged_in'] = true;  // This is what admin_dashboard.php checks for
-                $_SESSION['admin_id'] = $admin['id'];
-                $_SESSION['admin_username'] = $admin['username'];
-                $_SESSION['user_role'] = $admin['role']; // Match the variable name used in dashboard
-                $_SESSION['admin_name'] = $admin['full_name'];
-                $_SESSION['admin_email'] = $admin['email'];
-                $_SESSION['last_activity'] = time(); // Initialize last activity for session timeout
+                // Set session variables based on user type
+                $_SESSION['admin_logged_in'] = true;
+                $_SESSION['user_type'] = $user_type;
+                $_SESSION['last_activity'] = time();
                 $_SESSION['login_time'] = time();
+                
+                if ($user_type === 'admin') {
+                    $_SESSION['admin_id'] = $user['id'];
+                    $_SESSION['admin_username'] = $user['username'];
+                    $_SESSION['user_role'] = $user['role'];
+                    $_SESSION['admin_name'] = $user['full_name'];
+                    $_SESSION['admin_email'] = $user['email'];
+                } else {
+                    // For employees
+                    $_SESSION['admin_id'] = $user['employee_id'];
+                    $_SESSION['admin_username'] = $user['first_name'] . ' ' . $user['last_name'];
+                    $_SESSION['user_role'] = $user['position']; // Using position as role
+                    $_SESSION['admin_name'] = $user['first_name'] . ' ' . $user['last_name'];
+                    $_SESSION['admin_email'] = $user['email'];
+                    $_SESSION['employee_department'] = $user['department'];
+                }
                
-                // Set remember me cookie if checked
-                if ($remember_me) {
+                // Set remember me cookie if checked (only for admins for security)
+                if ($remember_me && $user_type === 'admin') {
                     $token = bin2hex(random_bytes(32));
                     setcookie('remember_token', $token, time() + (30 * 24 * 60 * 60), '/', '', true, true); // 30 days
                    
                     // Store token in database
                     $stmt = $pdo->prepare("UPDATE admins SET remember_token = ? WHERE id = ?");
-                    $stmt->execute([$token, $admin['id']]);
+                    $stmt->execute([$token, $user['id']]);
                 }
                
                 // Redirect to dashboard - use correct filename
@@ -68,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Check for remember me cookie
+// Check for remember me cookie (only for admins)
 if (isset($_COOKIE['remember_token']) && !isset($_SESSION['admin_logged_in'])) {
     try {
         $pdo = getDBConnection();
@@ -77,8 +130,9 @@ if (isset($_COOKIE['remember_token']) && !isset($_SESSION['admin_logged_in'])) {
         $admin = $stmt->fetch();
        
         if ($admin) {
-            // Set session variables - MATCH admin_dashboard.php expectations
+            // Set session variables for admin
             $_SESSION['admin_logged_in'] = true;
+            $_SESSION['user_type'] = 'admin';
             $_SESSION['admin_id'] = $admin['id'];
             $_SESSION['admin_username'] = $admin['username'];
             $_SESSION['user_role'] = $admin['role'];
@@ -102,8 +156,9 @@ if (isset($_COOKIE['remember_token']) && !isset($_SESSION['admin_logged_in'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login</title>
+    <title>Login</title>
     <style>
+        /* Your existing CSS styles remain the same */
         * {
             margin: 0;
             padding: 0;
@@ -459,8 +514,8 @@ if (isset($_COOKIE['remember_token']) && !isset($_SESSION['admin_logged_in'])) {
     
     <div class="login-container">
         <div class="login-header">
-            <div class="logo">A</div>
-            <h1>Admin Login</h1>
+            <div class="logo">L</div>
+            <h1>Login</h1>
             <p>Sign in to your account</p>
         </div>
 
