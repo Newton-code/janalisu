@@ -2,8 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JANALISU - Empowering Girls Through Education and Sports</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>JANALISU - Empowering Girls Through Education and Sports</title>
+  <meta name="description" content="Janalisu is a Kenyan initiative that empowers girls through quality education, sports programs, and community engagement. Join our mission to uplift lives.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Janalisu Organization">
+
+  <!-- Open Graph for better sharing on Facebook, WhatsApp -->
+  <meta property="og:title" content="JANALISU - Empowering Girls Through Education and Sports">
+  <meta property="og:description" content="Janalisu supports Kenyan girls through education and sports. Discover how you can get involved.">
+  <meta property="og:image" content="https://janalisu.co.ke/images/social-banner.jpg"> <!-- Replace with your actual image -->
+  <meta property="og:url" content="https://janalisu.co.ke">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JANALISU - Empowering Girls Through Education and Sports">
+  <meta name="twitter:description" content="Support Janalisu’s mission to uplift Kenyan girls through education and sports.">
+  <meta name="twitter:image" content="https://janalisu.co.ke/images/social-banner.jpg">
+
+  <!-- Favicon (optional but recommended) -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <style>
         * {
             margin: 0;

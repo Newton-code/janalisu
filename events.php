@@ -73,9 +73,27 @@ function getStatusBadge($status) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upcoming Events - JANALISU EMPOWERMENT GROUP</title>
+   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Upcoming Events - JANALISU EMPOWERMENT GROUP</title>
+  <meta name="description" content="Stay updated with upcoming events organized by JANALISU Empowerment Group. Join us in promoting education, empowerment, and community support.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Janalisu Empowerment Group">
+
+  <!-- Open Graph for Social Sharing -->
+  <meta property="og:title" content="Upcoming Events - JANALISU EMPOWERMENT GROUP">
+  <meta property="og:description" content="Discover upcoming JANALISU events focused on girl empowerment, education, and sports. Be part of the change.">
+  <meta property="og:url" content="https://janalisu.co.ke/events.php">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Upcoming Events - JANALISU EMPOWERMENT GROUP">
+  <meta name="twitter:description" content="Join JANALISU’s upcoming events and support girls through education and sports.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <style>
         * {
             margin: 0;

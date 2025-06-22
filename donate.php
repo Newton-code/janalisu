@@ -1,9 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donate - JANALISU Empowerment Group</title>
+     <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Donate - JANALISU Empowerment Group</title>
+  <meta name="description" content="Support Janalisu Empowerment Group by making a donation. Your contribution helps empower girls in Kenya through education and sports programs.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Janalisu Empowerment Group">
+
+  <!-- Open Graph Tags (for Facebook/WhatsApp sharing) -->
+  <meta property="og:title" content="Donate - JANALISU Empowerment Group">
+  <meta property="og:description" content="Join our mission to empower girls in Kenya by supporting education and sports programs through your donation.">
+  <meta property="og:image" content="https://janalisu.co.ke/images/donate-banner.jpg"> <!-- Replace with actual image -->
+  <meta property="og:url" content="https://janalisu.co.ke/donate.php">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Donate - JANALISU Empowerment Group">
+  <meta name="twitter:description" content="Your donation helps Janalisu empower girls in Kenya through education and sports.">
+  <meta name="twitter:image" content="https://janalisu.co.ke/images/donate-banner.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <style>
         * {
             margin: 0;
