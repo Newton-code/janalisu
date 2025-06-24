@@ -934,7 +934,7 @@
                     </div>
                 </div>
                 <div class="slide">
-                    <img src="image3.jpg" alt="Educational programs">
+                    <img src="image4.jpg" alt="Educational programs">
                     <div class="slide-overlay">
                         <h3>Educational Excellence</h3>
                         <p>Supporting girls to achieve their academic dreams and potential</p>
@@ -979,9 +979,9 @@
             <!-- Gallery Thumbnails -->
             <div class="gallery-thumbnails">
                 <img src="image1.jpg" alt="Football training" class="thumbnail active" data-slide="0">
-                <img src="image5.jg" alt="Educational Programmes" class="thumbnail" data-slide="1">
+                <img src="image2.jpg" alt="Educational Programmes" class="thumbnail" data-slide="1">
                 <img src="image3.jpg" alt="Mentorship" class="thumbnail" data-slide="2">
-                <img src="image4.jpg" alt="Leadership" class="thumbnail" data-slide="3">
+                <img src="image7.jpg" alt="Leadership" class="thumbnail" data-slide="3">
                 <img src="janalisu.jpg" alt="Scholarships" class="thumbnail" data-slide="4">
             </div>
         </div>
